@@ -26,4 +26,6 @@ The interesting parts, for the modding crowd:
 
 MPL-2.0, with build steps in the README: https://github.com/WhosThatDeveloper/PebblePost
 
+Modrinth: https://modrinth.com/mod/pebblepost
+
 It's an unofficial addon, not affiliated with Pixelmon, Cobblemon, Nintendo, Game Freak or The Pokémon Company.

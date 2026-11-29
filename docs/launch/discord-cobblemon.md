@@ -15,6 +15,7 @@ A server-side Cobblemon addon for 1.21.1. One jar works on **Fabric** and **NeoF
 
 Plain chest menus, so nothing to install for players. Open source, MPL-2.0.
 
-<https://github.com/WhosThatDeveloper/PebblePost>
+Modrinth: <https://modrinth.com/mod/pebblepost>
+Source: <https://github.com/WhosThatDeveloper/PebblePost>
 
 *Unofficial fan-made addon, not made by or affiliated with the Cobblemon team, Nintendo, Game Freak or The Pokémon Company.*

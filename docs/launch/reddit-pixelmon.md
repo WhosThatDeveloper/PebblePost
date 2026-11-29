@@ -33,6 +33,8 @@ Hi all. Pebble Post is a server-side mod for **Pixelmon 9.4.2+ on NeoForge 1.21.
 - There are send and receive blacklists (`mewtwo`, `#legendary`, `spec:shiny`…).
 - Everything runs on the server, and every check runs again when Claim is clicked.
 
-The menus are plain chest menus, so players don't need to install anything. MPL-2.0. Source and jar: https://github.com/WhosThatDeveloper/PebblePost
+The menus are plain chest menus, so players don't need to install anything. MPL-2.0. Download it on Modrinth: https://modrinth.com/mod/pebblepost
+
+Source and jar: https://github.com/WhosThatDeveloper/PebblePost
 
 It's an unofficial fan-made addon, not affiliated with Pixelmon, Cobblemon, Nintendo, Game Freak or The Pokémon Company. Feedback and bug reports are welcome, especially about forms and palettes that don't map the way you'd expect.

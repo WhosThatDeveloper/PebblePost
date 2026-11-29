@@ -28,6 +28,7 @@
 - Licence: MPL-2.0
 - Source: https://github.com/WhosThatDeveloper/PebblePost
 - Issues: https://github.com/WhosThatDeveloper/PebblePost/issues
+- Modrinth project: https://modrinth.com/mod/pebblepost (slug `pebblepost`, submitted for review 2026-11-29)
 
 **Gallery:** `hero.png` (featured), `send-pick.png`, `parcel-trusted.png`, `conversion-notes.png`, `parcel-untrusted.png`
 

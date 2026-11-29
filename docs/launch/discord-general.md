@@ -15,6 +15,7 @@ A server-side mod for Minecraft 1.21.1. One jar works on NeoForge (Pixelmon or C
 
 Plain chest menus, so players don't need to install anything. Open source, MPL-2.0.
 
-<https://github.com/WhosThatDeveloper/PebblePost>
+Modrinth: <https://modrinth.com/mod/pebblepost>
+Source: <https://github.com/WhosThatDeveloper/PebblePost>
 
 *Unofficial fan-made addon, not affiliated with Pixelmon, Cobblemon, Nintendo, Game Freak or The Pokémon Company.*

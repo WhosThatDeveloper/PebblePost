@@ -22,6 +22,10 @@ Pebble Post is a server-side addon for **Cobblemon 1.8+ on Minecraft 1.21.1**. O
 - A claim ledger means each parcel, and each migration, can be claimed once. You can share one ledger file across a network.
 - There are send and receive blacklists (`mewtwo`, `#legendary`, `spec:shiny`…). Every check runs on the server at claim time.
 
-Players don't need to install anything. MPL-2.0: https://github.com/WhosThatDeveloper/PebblePost
+Players don't need to install anything. MPL-2.0.
+
+Modrinth: https://modrinth.com/mod/pebblepost
+
+Source: https://github.com/WhosThatDeveloper/PebblePost
 
 It's an unofficial fan-made addon, not affiliated with the Cobblemon team, Nintendo, Game Freak or The Pokémon Company. Feedback is very welcome.

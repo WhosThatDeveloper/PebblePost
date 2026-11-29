@@ -1,3 +1,7 @@
+<p align="center"><a href="https://modrinth.com/mod/pebblepost"><img src="https://img.shields.io/badge/Modrinth-Pebble%20Post-00AF5C?logo=modrinth&logoColor=white" alt="Get Pebble Post on Modrinth"></a> <a href="https://github.com/WhosThatDeveloper/PebblePost/releases/latest"><img src="https://img.shields.io/github/v/release/WhosThatDeveloper/PebblePost?label=GitHub%20release" alt="Latest GitHub release"></a></p>
+
+<p align="center"><b>Download:</b> <a href="https://modrinth.com/mod/pebblepost">Modrinth</a> · <a href="https://github.com/WhosThatDeveloper/PebblePost/releases/latest">GitHub releases</a></p>
+
 <p align="center"><img src="docs/images/hero.png" alt="Pebble Post: send Pokémon between Pixelmon and Cobblemon servers" width="100%"></p>
 
 **Works with: Pixelmon · Cobblemon · NeoForge · Fabric**
