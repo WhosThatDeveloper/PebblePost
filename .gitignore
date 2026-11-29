@@ -1,0 +1,20 @@
+# Gradle / IDE
+.gradle/
+build/
+out/
+.idea/
+*.iml
+.vscode/
+bin/
+
+# Dev run folders
+run/
+runs/
+
+# Third-party code and jars are never committed
+libs/
+deps/
+
+# Machine-specific overrides
+local.gradle
+local.properties

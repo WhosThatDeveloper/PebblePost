@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": ["${mod_authors}"],
+  "contact": {
+    "sources": "https://github.com/WhosThatDeveloper/PebblePost",
+    "issues": "https://github.com/WhosThatDeveloper/PebblePost/issues"
+  },
+  "license": "${mod_license}",
+  "icon": "pebblepost_logo.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["io.github.whosthatdeveloper.pebblepost.fabric.PebblePostFabric"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "cobblemon": ">=1.8.0",
+    "forgeconfigapiport": ">=21.1.0"
+  }
+}

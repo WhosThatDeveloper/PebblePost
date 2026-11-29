@@ -1,0 +1,82 @@
+<!doctype html>
+<!-- The Pebble Post logo: a postage stamp with a pebble-shaped envelope on it. Original art.
+     Render: see tools/README.md. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; background: transparent; }
+  #logo { width: 512px; height: 512px; display: block; }
+</style>
+</head>
+<body>
+<svg id="logo" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Perforated stamp edge: a rounded square with circles bitten out of every side. -->
+    <mask id="perf">
+      <rect x="24" y="24" width="464" height="464" rx="18" fill="#fff"/>
+      <g fill="#000">
+        <circle cx="24" cy="24" r="0"/>
+      </g>
+      <g id="holes" fill="#000"></g>
+    </mask>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbf4e4"/>
+      <stop offset="1" stop-color="#efe2c6"/>
+    </linearGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9fb3bd"/>
+      <stop offset="0.55" stop-color="#7b929e"/>
+      <stop offset="1" stop-color="#5c7380"/>
+    </linearGradient>
+    <linearGradient id="flap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b3c4cc"/>
+      <stop offset="1" stop-color="#93a9b4"/>
+    </linearGradient>
+    <radialGradient id="seal" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#ff8a5c"/>
+      <stop offset="1" stop-color="#d4432a"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Stamp -->
+  <g mask="url(#perf)">
+    <rect x="24" y="24" width="464" height="464" rx="18" fill="#2f8f83"/>
+    <rect x="58" y="58" width="396" height="396" rx="10" fill="url(#paper)"/>
+    <!-- Faint postmark waves -->
+    <g fill="none" stroke="#2f8f83" stroke-opacity="0.5" stroke-width="14" stroke-linecap="round">
+      <path d="M80 100 q30 -18 60 0 t60 0 t60 0 t60 0 t60 0 t60 0"/>
+      <path d="M80 128 q30 -18 60 0 t60 0 t60 0 t60 0 t60 0 t60 0"/>
+    </g>
+  </g>
+
+  <!-- The pebble envelope -->
+  <path d="M256 166 C352 160 410 214 410 290 C410 366 344 404 256 404 C166 404 102 368 102 292 C102 214 162 170 256 166 Z"
+        fill="url(#stone)" stroke="#3f5561" stroke-width="14"/>
+  <!-- Flap -->
+  <path d="M118 238 C170 300 214 326 256 326 C298 326 342 300 394 238"
+        fill="none" stroke="#3f5561" stroke-width="14" stroke-linecap="round"/>
+  <path d="M124 236 C172 296 214 318 256 318 C298 318 340 296 388 236 C350 196 304 178 256 178 C208 178 162 196 124 236 Z"
+        fill="url(#flap)" opacity="0.9"/>
+  <!-- Highlight on the stone -->
+  <path d="M170 358 C200 380 236 386 270 384" fill="none" stroke="#c9d7dd" stroke-width="14" stroke-linecap="round" opacity="0.85"/>
+  <!-- Wax seal with a check -->
+  <circle cx="256" cy="316" r="56" fill="url(#seal)" stroke="#8f2a18" stroke-width="10"/>
+  <path d="M229 317 l19 19 l36 -38" fill="none" stroke="#fff3e6" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<script>
+  // Bite the perforations out of the stamp edge.
+  const holes = document.getElementById('holes');
+  const ns = 'http://www.w3.org/2000/svg';
+  const step = 464 / 8;
+  for (let i = 0; i <= 8; i++) {
+    const p = 24 + i * step;
+    for (const [x, y] of [[p, 24], [p, 488], [24, p], [488, p]]) {
+      const c = document.createElementNS(ns, 'circle');
+      c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 15);
+      holes.appendChild(c);
+    }
+  }
+</script>
+</body>
+</html>

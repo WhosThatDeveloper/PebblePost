@@ -1,0 +1,95 @@
+plugins {
+    id 'fabric-loom'
+}
+
+base { archivesName = "${mod_id}-fabric" }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+configurations {
+    commonJava { canBeResolved = true; canBeConsumed = false }
+    commonResources { canBeResolved = true; canBeConsumed = false }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.layered {
+        officialMojangMappings()
+        parchment("org.parchmentmc.data:parchment-${parchment_minecraft_version}:${parchment_mappings_version}@zip")
+    }
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+
+    // NeoForge's config classes on Fabric, bundled inside the jar so there is nothing extra to install.
+    modImplementation "maven.modrinth:forge-config-api-port:${forge_config_api_port_version}"
+    include "maven.modrinth:forge-config-api-port:${forge_config_api_port_version}"
+    compileOnly "com.electronwill.night-config:core:${night_config_version}"
+    compileOnly "com.electronwill.night-config:toml:${night_config_version}"
+
+    // Cobblemon for Fabric. Compile-only; it is only installed in the production client below.
+    modCompileOnly "maven.modrinth:cobblemon:${cobblemon_fabric_version}"
+    compileOnly "org.jetbrains.kotlin:kotlin-stdlib:2.2.20"
+
+    // The mods for runProductionClient: Fabric API, Fabric Language Kotlin (Cobblemon needs it) and Cobblemon.
+    productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    productionRuntimeMods "maven.modrinth:fabric-language-kotlin:1.13.6+kotlin.2.2.20"
+    productionRuntimeMods "maven.modrinth:cobblemon:${cobblemon_fabric_version}"
+
+    compileOnly project(':common')
+    commonJava project(path: ':common', configuration: 'commonJava')
+    commonResources project(path: ':common', configuration: 'commonResources')
+}
+
+loom {
+    runs {
+        client {
+            runDir = '../run/fabric'
+        }
+        server {
+            runDir = '../run/fabric-server'
+        }
+    }
+}
+
+// Cobblemon does not start in Loom's ordinary dev client (its Kotlin reflection looks up Minecraft classes by their
+// production names), so try the mod with Cobblemon in a production client instead: the built jar, Fabric API and
+// Cobblemon, with nothing remapped. Game folder run/fabric.
+tasks.register('runProductionClient', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    group = 'pebblepost'
+    description = 'Runs a production Fabric client with this mod, Fabric API and Cobblemon'
+    mods.from(tasks.named('remapJar'))
+    mods.from(configurations.productionRuntimeMods)
+    runDir = rootProject.file('run/fabric')
+}
+
+tasks.named('compileJava', JavaCompile) {
+    dependsOn configurations.commonJava
+    source configurations.commonJava
+}
+
+processResources {
+    dependsOn configurations.commonResources
+    from configurations.commonResources
+    def props = [
+            mod_id         : mod_id,
+            mod_name       : mod_name,
+            mod_license    : mod_license,
+            mod_version    : mod_version,
+            mod_authors    : mod_authors,
+            mod_description: mod_description,
+    ]
+    inputs.properties props
+    filesMatching('fabric.mod.json') {
+        expand props
+    }
+}
+
+jar {
+    from(rootProject.file('LICENSE')) {
+        rename { "LICENSE_${mod_id}" }
+    }
+}
+
+// Machine-specific run tweaks go in a git-ignored local.gradle at the top of the repo.
+if (rootProject.file('local.gradle').exists()) {
+    apply from: rootProject.file('local.gradle')
+}

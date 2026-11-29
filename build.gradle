@@ -1,0 +1,88 @@
+import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+
+plugins {
+    id 'net.neoforged.moddev' version '2.0.80' apply false
+    id 'fabric-loom' version '1.11-SNAPSHOT' apply false
+    id 'com.gradleup.shadow' version '8.3.9' apply false
+}
+
+allprojects {
+    version = mod_version
+    group = mod_group_id
+}
+
+subprojects {
+    repositories {
+        mavenCentral()
+        maven { name = 'ParchmentMC'; url = 'https://maven.parchmentmc.org' }
+        // Pixelmon, Cobblemon and the config port, straight from their Modrinth pages. Only the config port is
+        // bundled (in the Fabric half); the others are compile-only.
+        exclusiveContent {
+            forRepository {
+                maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' }
+            }
+            filter { includeGroup 'maven.modrinth' }
+        }
+    }
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = 21
+    }
+}
+
+// One jar for both loaders.
+//
+// NeoForge runs on Mojang's names and Fabric on its own (intermediary), so the two halves can't share class files.
+// The Fabric half is moved to its own package (pebblepostfabric) and both go in one jar. Each loader reads only
+// its own metadata (META-INF/neoforge.mods.toml or fabric.mod.json) and only loads its own half.
+
+evaluationDependsOn(':neoforge')
+evaluationDependsOn(':fabric')
+
+def neoforgeJar = project(':neoforge').tasks.named('jar', AbstractArchiveTask)
+def fabricJar = project(':fabric').tasks.named('remapJar', AbstractArchiveTask)
+
+def relocateFabric = tasks.register('relocateFabric', ShadowJar) {
+    group = 'pebblepost'
+    description = 'Moves the Fabric half of the mod to its own package'
+    dependsOn fabricJar
+    // The bundled config port stays a nested jar: Shadow would unpack it, so it is copied over in mergedJar instead.
+    from(fabricJar.flatMap { it.archiveFile }.map { zipTree(it) }) {
+        exclude "META-INF/jars/**"
+    }
+    configurations = []
+    relocate 'io.github.whosthatdeveloper.pebblepost', 'io.github.whosthatdeveloper.pebblepostfabric'
+    destinationDirectory = layout.buildDirectory.dir('merge')
+    archiveFileName = 'fabric-relocated.jar'
+}
+
+def mergedJar = tasks.register('mergedJar', Jar) {
+    group = 'pebblepost'
+    description = 'Builds the one jar that works on both NeoForge and Fabric'
+    dependsOn neoforgeJar, relocateFabric
+    archiveBaseName = mod_id
+    archiveVersion = mod_version
+    destinationDirectory = layout.buildDirectory.dir('libs')
+    from(neoforgeJar.flatMap { it.archiveFile }.map { zipTree(it) })
+    from(relocateFabric.flatMap { it.archiveFile }.map { zipTree(it) }) {
+        exclude 'META-INF/MANIFEST.MF'
+        // Point Fabric at the moved entry point.
+        filesMatching('fabric.mod.json') {
+            filter { String line -> line.replace('io.github.whosthatdeveloper.pebblepost.', 'io.github.whosthatdeveloper.pebblepostfabric.') }
+        }
+    }
+    from(fabricJar.flatMap { it.archiveFile }.map { zipTree(it) }) {
+        include "META-INF/jars/**"
+    }
+    // Assets, data, the logo and the licence are the same in both halves: keep one copy.
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes('Implementation-Title': mod_name, 'Implementation-Version': mod_version)
+    }
+}
+
+tasks.register('build') {
+    group = 'build'
+    description = 'Builds both halves and the merged jar (build/libs)'
+    dependsOn mergedJar
+}

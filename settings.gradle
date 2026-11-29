@@ -1,0 +1,18 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+        maven { name = 'NeoForge'; url = 'https://maven.neoforged.net/releases' }
+        maven { name = 'Fabric'; url = 'https://maven.fabricmc.net' }
+    }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.9.0'
+}
+
+rootProject.name = 'PebblePost'
+
+// common: the transfer format, signing, ledger, menus, config, commands and the Cobblemon backend, written against Minecraft alone.
+// neoforge: the NeoForge entry point and the Pixelmon backend. fabric: the Fabric entry point (Cobblemon only).
+include 'common', 'neoforge', 'fabric'

@@ -1,0 +1,134 @@
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.neoforged.moddev'
+}
+
+base { archivesName = "${mod_id}-neoforge" }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+configurations {
+    commonJava { canBeResolved = true; canBeConsumed = false }
+    commonResources { canBeResolved = true; canBeConsumed = false }
+    pixelmonMods { transitive = false }
+    cobblemonMods { transitive = false }
+}
+
+neoForge {
+    version = neo_version
+
+    parchment {
+        mappingsVersion = parchment_mappings_version
+        minecraftVersion = parchment_minecraft_version
+    }
+
+    runs {
+        // One dev client per platform, each in its own folder with that platform's jars in mods/.
+        clientPixelmon {
+            client()
+            gameDirectory = rootProject.file('run/pixelmon')
+        }
+        clientCobblemon {
+            client()
+            gameDirectory = rootProject.file('run/cobblemon')
+        }
+        serverPixelmon {
+            server()
+            programArgument '--nogui'
+            gameDirectory = rootProject.file('run/pixelmon-server')
+        }
+        configureEach {
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+dependencies {
+    compileOnly project(':common')
+    commonJava project(path: ':common', configuration: 'commonJava')
+    commonResources project(path: ':common', configuration: 'commonResources')
+
+    compileOnly "maven.modrinth:pixelmon:${pixelmon_version}"
+    compileOnly "maven.modrinth:cobblemon:${cobblemon_version}"
+    compileOnly "org.jetbrains.kotlin:kotlin-stdlib:2.2.20"
+
+    pixelmonMods "maven.modrinth:pixelmon:${pixelmon_version}"
+    cobblemonMods "maven.modrinth:cobblemon:${cobblemon_version}"
+    cobblemonMods "maven.modrinth:kotlin-for-forge:${kotlinforforge_version}"
+}
+
+tasks.named('compileJava', JavaCompile) {
+    dependsOn configurations.commonJava
+    source configurations.commonJava
+}
+
+processResources {
+    dependsOn configurations.commonResources
+    from configurations.commonResources
+}
+
+// Copies each platform's jars into its dev run's mods/ folder. Anything else already in mods/ is left alone.
+def installMods(String name, Configuration mods, String dir) {
+    tasks.register(name) {
+        group = 'pebblepost'
+        description = "Installs the mods for the ${dir} dev run"
+        inputs.files(mods)
+        doLast {
+            def modsDir = rootProject.file("${dir}/mods")
+            modsDir.mkdirs()
+            mods.files.each { File jar ->
+                def target = new File(modsDir, jar.name)
+                if (!target.exists() || target.length() != jar.length()) {
+                    Files.copy(jar.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                }
+            }
+        }
+    }
+}
+
+installMods('installPixelmonMods', configurations.pixelmonMods, 'run/pixelmon')
+installMods('installPixelmonServerMods', configurations.pixelmonMods, 'run/pixelmon-server')
+installMods('installCobblemonMods', configurations.cobblemonMods, 'run/cobblemon')
+
+tasks.matching { it.name == 'runClientPixelmon' }.configureEach { dependsOn 'installPixelmonMods' }
+tasks.matching { it.name == 'runServerPixelmon' }.configureEach { dependsOn 'installPixelmonServerMods' }
+tasks.matching { it.name == 'runClientCobblemon' }.configureEach { dependsOn 'installCobblemonMods' }
+
+tasks.withType(ProcessResources).configureEach {
+    def props = [
+            minecraft_version_range: minecraft_version_range,
+            neo_version_range      : neo_version_range,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description,
+            pixelmon_version       : pixelmon_version,
+    ]
+    inputs.properties props
+    filesMatching(['META-INF/neoforge.mods.toml']) {
+        expand props
+    }
+}
+
+jar {
+    from(rootProject.file('LICENSE')) {
+        rename { "LICENSE_${mod_id}" }
+    }
+}
+
+// Machine-specific run tweaks (extra mods, JVM flags) go in a git-ignored local.gradle at the top of the repo.
+if (rootProject.file('local.gradle').exists()) {
+    apply from: rootProject.file('local.gradle')
+}
